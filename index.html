@@ -1,0 +1,778 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Summerfield Place HOA | Architectural Review Portal</title>
+<style>
+  :root {
+    --navy: #0D1B2A;
+    --blue: #1B3A5C;
+    --mid-blue: #2E5A88;
+    --light-blue: #D5E8F0;
+    --accent: #5BA3E6;
+    --green: #4CAF50;
+    --red: #F44336;
+    --amber: #FF9800;
+    --gray: #F5F8FC;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body { font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; background: var(--gray); color: #333; }
+  .login-bg { min-height: 100vh; background: linear-gradient(135deg, var(--navy) 0%, var(--blue) 40%, var(--mid-blue) 100%); display: flex; align-items: center; justify-content: center; }
+  .login-card { background: white; border-radius: 16px; padding: 48px 40px; width: 420px; box-shadow: 0 25px 60px rgba(0,0,0,0.3); }
+  .login-logo { width: 64px; height: 64px; border-radius: 50%; background: linear-gradient(135deg, var(--blue), var(--mid-blue)); display: flex; align-items: center; justify-content: center; margin: 0 auto 16px; font-size: 28px; }
+  input, select, textarea { width: 100%; padding: 10px 14px; border: 2px solid #E0E0E0; border-radius: 8px; font-size: 14px; outline: none; transition: border 0.2s; font-family: inherit; }
+  input:focus, select:focus, textarea:focus { border-color: var(--mid-blue); }
+  .btn { padding: 10px 20px; border: none; border-radius: 8px; font-size: 14px; font-weight: 600; cursor: pointer; transition: all 0.2s; }
+  .btn-primary { background: linear-gradient(135deg, var(--blue), var(--mid-blue)); color: white; }
+  .btn-primary:hover { transform: translateY(-1px); box-shadow: 0 4px 12px rgba(0,0,0,0.2); }
+  .btn-outline { background: transparent; border: 2px solid var(--mid-blue); color: var(--mid-blue); }
+  .btn-sm { padding: 6px 14px; font-size: 12px; }
+  .btn-danger { background: var(--red); color: white; }
+  .sidebar { width: 240px; background: var(--navy); min-height: 100vh; padding: 20px 0; color: white; flex-shrink: 0; position: fixed; left: 0; top: 0; z-index: 10; }
+  .sidebar-item { padding: 12px 20px; cursor: pointer; display: flex; align-items: center; gap: 10px; font-size: 14px; transition: all 0.2s; border-left: 3px solid transparent; }
+  .sidebar-item:hover { background: rgba(46,90,136,0.3); }
+  .sidebar-item.active { background: rgba(46,90,136,0.4); border-left-color: var(--accent); }
+  .main { margin-left: 240px; padding: 32px; min-height: 100vh; }
+  .card { background: white; border-radius: 12px; padding: 24px; box-shadow: 0 2px 8px rgba(0,0,0,0.06); margin-bottom: 20px; }
+  .stat-card { border-left: 4px solid; padding: 20px 24px; flex: 1; min-width: 150px; }
+  .stat-val { font-size: 28px; font-weight: 700; }
+  .stat-label { font-size: 13px; color: #888; margin-top: 4px; }
+  .status-badge { display: inline-block; padding: 4px 12px; border-radius: 20px; font-size: 12px; font-weight: 600; color: white; }
+  .form-group { margin-bottom: 16px; }
+  .form-group label { display: block; font-size: 13px; font-weight: 600; color: #555; margin-bottom: 4px; }
+  .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  table { width: 100%; border-collapse: collapse; }
+  th { background: var(--blue); color: white; padding: 12px; text-align: left; font-size: 13px; font-weight: 600; }
+  td { padding: 10px 12px; border-bottom: 1px solid #EEE; font-size: 13px; }
+  tr:hover { background: #F9FBFD; }
+  .check-item { display: flex; align-items: center; gap: 8px; padding: 6px 0; font-size: 14px; }
+  .check-item input[type="checkbox"] { width: auto; }
+  .section-header { background: var(--mid-blue); color: white; padding: 12px 20px; border-radius: 8px; margin: 24px 0 16px; font-weight: 700; font-size: 15px; }
+  .guideline-card { border-left: 4px solid var(--mid-blue); padding: 16px 20px; background: white; margin-bottom: 12px; border-radius: 0 8px 8px 0; box-shadow: 0 1px 4px rgba(0,0,0,0.04); }
+  .detail-row { display: flex; gap: 8px; padding: 8px 0; border-bottom: 1px solid #F0F0F0; }
+  .detail-label { font-weight: 600; color: #555; min-width: 180px; font-size: 13px; }
+  .detail-value { color: #333; font-size: 13px; }
+  .sync-bar { background: #E8F5E9; border: 1px solid #A5D6A7; border-radius: 8px; padding: 10px 16px; margin-bottom: 16px; display: flex; align-items: center; justify-content: space-between; font-size: 13px; }
+  .sync-bar.error { background: #FFEBEE; border-color: #EF9A9A; }
+  .sync-bar.offline { background: #FFF8E1; border-color: #FFE082; }
+  .loading-overlay { position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: rgba(255,255,255,0.8); display: flex; align-items: center; justify-content: center; z-index: 100; font-size: 18px; color: var(--blue); }
+  .toast { position: fixed; bottom: 24px; right: 24px; padding: 14px 24px; border-radius: 10px; color: white; font-size: 14px; font-weight: 600; z-index: 200; animation: slideIn 0.3s ease; }
+  .toast.success { background: var(--green); }
+  .toast.error { background: var(--red); }
+  .toast.info { background: var(--mid-blue); }
+  @keyframes slideIn { from { transform: translateY(30px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+  @media (max-width: 768px) { .sidebar { display: none; } .main { margin-left: 0; } .form-row { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>
+// ============================================================================
+// SUMMERFIELD PLACE HOA - ARC PORTAL
+// Single index.html with Google Sheets Backend Integration
+// Deploy: GitHub → Vercel (just push this file as index.html)
+// ============================================================================
+
+// ====== CONFIGURATION ======
+const API_CONFIG = {
+  // >>> CHANGE THIS to your Google Apps Script Web App URL after deployment <<<
+  SHEETS_URL: "",
+  SECRET_KEY: "", // Must match the SECRET_KEY in your Apps Script
+  ENABLED: false, // Set to true once you've deployed the Apps Script
+};
+
+// Auto-detect: if SHEETS_URL is set, enable Sheets integration
+if (API_CONFIG.SHEETS_URL && API_CONFIG.SECRET_KEY) API_CONFIG.ENABLED = true;
+
+// ====== CONSTANTS ======
+const CATEGORIES = ["Exterior Paint/Stucco","Roofing","Fencing/Walls","Landscaping","Structures/Additions","Solar Panels","Windows/Doors","Driveways/Walkways","Pools/Spas","Outdoor Lighting","Satellite/Antenna","Misc. Exterior"];
+const STATUSES = ["Received","Incomplete","Under Review","Approved","Conditionally Approved","Denied","Appeal Filed","Work In Progress","Completed","Closed","Expired"];
+const STATUS_COLORS = {"Received":"#2196F3","Incomplete":"#FF9800","Under Review":"#9C27B0","Approved":"#4CAF50","Conditionally Approved":"#8BC34A","Denied":"#F44336","Appeal Filed":"#E91E63","Work In Progress":"#00BCD4","Completed":"#009688","Closed":"#607D8B","Expired":"#795548"};
+const DECISIONS = ["Approved","Conditionally Approved","Denied","Tabled","Withdrawn"];
+
+const USERS = [
+  {id:"admin1",name:"Wayne (ARC Chair)",email:"admin@summerfieldplace.com",role:"admin",pw:"admin2026"},
+  {id:"board1",name:"Board Member",email:"board@summerfieldplace.com",role:"board",pw:"board2026"},
+  {id:"member1",name:"Jane Homeowner",email:"member@example.com",role:"member",pw:"member2026"}
+];
+
+// ====== STATE ======
+let state = { user: null, page: "dashboard", requests: [], selectedReq: null, syncing: false, lastSync: null, sheetsConnected: false };
+
+// ====== GOOGLE SHEETS API LAYER ======
+const SheetsAPI = {
+  async call(action, params = {}) {
+    if (!API_CONFIG.ENABLED) return null;
+    const url = new URL(API_CONFIG.SHEETS_URL);
+    url.searchParams.set("action", action);
+    url.searchParams.set("token", API_CONFIG.SECRET_KEY);
+    Object.entries(params).forEach(([k, v]) => { if (v !== undefined && v !== null) url.searchParams.set(k, v); });
+    try {
+      state.syncing = true;
+      render();
+      // Apps Script Web Apps need redirect:follow for CORS
+      const resp = await fetch(url.toString(), { redirect: "follow", method: "GET" });
+      const data = await resp.json();
+      state.syncing = false;
+      state.lastSync = new Date().toLocaleTimeString();
+      state.sheetsConnected = true;
+      return data;
+    } catch (err) {
+      console.error("Sheets API error:", err);
+      state.syncing = false;
+      state.sheetsConnected = false;
+      return null;
+    }
+  },
+
+  async submit(requestData) {
+    return this.call("submit", requestData);
+  },
+
+  async update(id, updates) {
+    return this.call("update", { id, ...updates });
+  },
+
+  async get(id) {
+    return this.call("get", { id });
+  },
+
+  async list(filters = {}) {
+    return this.call("list", filters);
+  },
+
+  async dashboard() {
+    return this.call("dashboard");
+  },
+
+  async syncAll() {
+    const result = await this.list();
+    if (result && result.success && result.requests) {
+      // Merge Sheets data with local state
+      state.requests = result.requests.map(r => ({
+        id: r["Tracking #"] || r.id,
+        homeownerName: r["Homeowner Name"] || r.homeownerName || "",
+        address: r["Address"] || r.address || "",
+        lot: r["Lot #"] || r.lot || "",
+        phone: r["Phone"] || r.phone || "",
+        email: r["Email"] || r.email || "",
+        category: r["Category"] || r.category || "",
+        description: r["Description"] || r.description || "",
+        location: r["Location on Property"] || r.location || "",
+        estStart: r["Est. Start Date"] || r.estStart || "",
+        estEnd: r["Est. Completion"] || r.estEnd || "",
+        estCost: r["Est. Cost"] || r.estCost || "",
+        materialType: r["Material Type"] || r.materialType || "",
+        materialBrand: r["Material Brand"] || r.materialBrand || "",
+        materialColor: r["Material Color"] || r.materialColor || "",
+        materialColorCode: r["Color Code"] || r.materialColorCode || "",
+        contractorName: r["Contractor Name"] || r.contractorName || "",
+        contractorCompany: r["Contractor Company"] || r.contractorCompany || "",
+        contractorLicense: r["Contractor License #"] || r.contractorLicense || "",
+        contractorInsurance: r["Contractor Insurance"] || r.contractorInsurance || "",
+        townPermitRequired: r["Town Permit Required"] || r.townPermitRequired || "No",
+        status: r["Status"] || r.status || "Received",
+        submittedBy: r.submittedBy || "portal",
+        submittedDate: r["Date Received"] || r.submittedDate || "",
+        reviewer: r["Assigned Reviewer"] || r.reviewer || "",
+        reviewDate: r["Review Date"] || r.reviewDate || "",
+        decision: r["Decision"] || r.decision || "",
+        conditions: r["Conditions"] || r.conditions || "",
+        notes: r["Notes"] || r.notes || "",
+        townPermitNum: r["Town Permit #"] || r.townPermitNum || "",
+      }));
+      saveLocal();
+      showToast("Synced with Google Sheets", "success");
+      render();
+    }
+  }
+};
+
+// ====== LOCAL STORAGE (fallback + cache) ======
+function saveLocal() {
+  try { localStorage.setItem("arc-data", JSON.stringify(state.requests)); } catch(e) {}
+}
+
+function loadLocal() {
+  try {
+    const d = localStorage.getItem("arc-data");
+    if (d) { state.requests = JSON.parse(d); return; }
+  } catch(e) {}
+  // Default demo data
+  state.requests = [
+    {id:"ARC-2026-001",homeownerName:"John Smith",address:"1234 Summerfield Dr",lot:"42",phone:"480-555-0101",email:"john@example.com",category:"Exterior Paint/Stucco",description:"Full exterior repaint. Current color: Dunn Edwards Bone White. Proposed: Dunn Edwards DE6213 Wooden Peg (body), DE6214 Pigeon Gray (trim), DE6219 Crystal Haze (accent door).",location:"All exterior walls, trim, front door",estStart:"03/15/2026",estEnd:"03/30/2026",estCost:"$4,500",materialType:"Acrylic Latex",materialBrand:"Dunn Edwards",materialColor:"Wooden Peg / Pigeon Gray / Crystal Haze",materialColorCode:"DE6213 / DE6214 / DE6219",contractorName:"Mike Torres",contractorCompany:"Desert Painting LLC",contractorLicense:"ROC-298451",contractorInsurance:"Yes",townPermitRequired:"No",status:"Under Review",submittedBy:"member1",submittedDate:"2026-02-01",reviewer:"admin1",reviewDate:"",decision:"",conditions:"",notes:"Color samples received and on file."},
+    {id:"ARC-2026-002",homeownerName:"Sarah Chen",address:"5678 Summerfield Ct",lot:"87",phone:"480-555-0202",email:"sarah@example.com",category:"Landscaping",description:"Convert front yard grass to desert xeriscape. Adding decomposed granite, river rock borders, 3 desert willows, 6 agave, and drip irrigation.",location:"Front yard - entire area",estStart:"04/01/2026",estEnd:"04/20/2026",estCost:"$8,200",materialType:"DG, River Rock, Native Plants",materialBrand:"Various",materialColor:"Desert Gold DG, Mixed River Rock",materialColorCode:"N/A",contractorName:"Carlos Mendez",contractorCompany:"AZ Native Landscapes",contractorLicense:"ROC-312789",contractorInsurance:"Yes",townPermitRequired:"No",status:"Approved",submittedBy:"member1",submittedDate:"2026-01-15",reviewer:"admin1",reviewDate:"2026-01-28",decision:"Approved",conditions:"",notes:"Excellent plan. Irrigation diagram verified."},
+    {id:"ARC-2026-003",homeownerName:"Tom & Lisa Park",address:"9012 Summerfield Ln",lot:"15",phone:"480-555-0303",email:"tom@example.com",category:"Structures/Additions",description:"New aluminum pergola over back patio. 16x12 ft, attached to house. Louvered roof panels.",location:"Rear patio",estStart:"05/01/2026",estEnd:"05/15/2026",estCost:"$12,000",materialType:"Aluminum, powder-coated",materialBrand:"StruXure",materialColor:"Bronze",materialColorCode:"RAL 8017",contractorName:"",contractorCompany:"DIY",contractorLicense:"N/A",contractorInsurance:"N/A",townPermitRequired:"Yes",status:"Received",submittedBy:"member1",submittedDate:"2026-02-08",reviewer:"",reviewDate:"",decision:"",conditions:"",notes:"Awaiting engineered drawings and Town permit confirmation."}
+  ];
+}
+
+// ====== UI HELPERS ======
+function showToast(msg, type = "info") {
+  const toast = document.createElement("div");
+  toast.className = `toast ${type}`;
+  toast.textContent = msg;
+  document.body.appendChild(toast);
+  setTimeout(() => toast.remove(), 3000);
+}
+
+function genId() {
+  const y = new Date().getFullYear();
+  const existing = state.requests.map(r => {
+    const m = r.id.match(/ARC-\d{4}-(\d{3})/);
+    return m ? parseInt(m[1], 10) : 0;
+  });
+  const next = Math.max(0, ...existing) + 1;
+  return `ARC-${y}-${String(next).padStart(3, "0")}`;
+}
+
+function renderSyncBar() {
+  if (!API_CONFIG.ENABLED) {
+    return `<div class="sync-bar offline">
+      <span>⚡ Offline Mode — Data stored locally. <a href="#" onclick="navigate('settings');return false;" style="color:var(--mid-blue)">Connect Google Sheets →</a></span>
+    </div>`;
+  }
+  if (state.syncing) {
+    return `<div class="sync-bar"><span>🔄 Syncing with Google Sheets...</span></div>`;
+  }
+  return `<div class="sync-bar">
+    <span>✅ Connected to Google Sheets${state.lastSync ? ` | Last sync: ${state.lastSync}` : ""}</span>
+    <button class="btn btn-sm btn-outline" onclick="SheetsAPI.syncAll()">🔄 Sync Now</button>
+  </div>`;
+}
+
+// ====== RENDER ENGINE ======
+function render() {
+  const app = document.getElementById("app");
+  if (!state.user) { app.innerHTML = renderLogin(); return; }
+  app.innerHTML = `
+    <div style="display:flex">
+      ${renderSidebar()}
+      <div class="main">
+        ${renderSyncBar()}
+        ${renderPage()}
+      </div>
+    </div>`;
+}
+
+function renderLogin() {
+  return `<div class="login-bg"><div class="login-card">
+    <div style="text-align:center;margin-bottom:32px">
+      <div class="login-logo">🏠</div>
+      <h1 style="font-size:22px;color:var(--blue);font-weight:700">Summerfield Place HOA</h1>
+      <p style="color:#666;font-size:14px;margin-top:4px">Architectural Review Portal</p>
+      <p style="color:#999;font-size:12px">Gilbert, AZ 85296</p>
+    </div>
+    <div class="form-group"><label>Email</label><input type="email" id="login-email" placeholder="your@email.com"></div>
+    <div class="form-group"><label>Password</label><input type="password" id="login-pw" placeholder="••••••••" onkeydown="if(event.key==='Enter')doLogin()"></div>
+    <div id="login-error" style="display:none;color:var(--red);font-size:13px;background:#FFF3F3;padding:8px 12px;border-radius:6px;margin-bottom:12px"></div>
+    <button class="btn btn-primary" style="width:100%;padding:12px;font-size:15px" onclick="doLogin()">Sign In</button>
+    <div style="margin-top:24px;padding:16px;background:var(--gray);border-radius:8px;font-size:12px">
+      <p style="margin-bottom:8px;font-weight:700;color:var(--blue)">Demo Accounts:</p>
+      ${USERS.map(u=>`<p style="margin:4px 0;color:#555"><b>${u.role==="admin"?"🔑 Admin":u.role==="board"?"📋 Board":"🏠 Member"}:</b> <span style="cursor:pointer;color:var(--mid-blue);text-decoration:underline" onclick="fillLogin('${u.email}','${u.pw}')">${u.email}</span></p>`).join("")}
+    </div>
+  </div></div>`;
+}
+
+function renderSidebar() {
+  const isAdmin = state.user.role !== "member";
+  const items = [
+    {id:"dashboard",label:"Dashboard",icon:"📊"},
+    {id:"submit",label:"New Request",icon:"📝"},
+    {id:"requests",label:"My Requests",icon:"📋"},
+    ...(isAdmin ? [{id:"review",label:"Review Queue",icon:"🔍"},{id:"all",label:"All Requests",icon:"📁"}] : []),
+    {id:"guidelines",label:"Guidelines & Ordinances",icon:"📖"},
+    {id:"contacts",label:"Contacts",icon:"📞"},
+    {id:"settings",label:"Settings",icon:"⚙️"},
+  ];
+  return `<div class="sidebar">
+    <div style="padding:0 20px 24px;border-bottom:1px solid rgba(255,255,255,0.1)">
+      <div style="font-size:18px;font-weight:700">🏠 Summerfield</div>
+      <div style="font-size:12px;opacity:0.6">ARC Portal</div>
+    </div>
+    <div style="padding:16px 20px;border-bottom:1px solid rgba(255,255,255,0.1);margin-bottom:8px">
+      <div style="font-size:13px;font-weight:600">${state.user.name}</div>
+      <div style="font-size:11px;opacity:0.5;text-transform:capitalize">${state.user.role}</div>
+    </div>
+    ${items.map(i=>`<div class="sidebar-item ${state.page===i.id?"active":""}" onclick="navigate('${i.id}')"><span>${i.icon}</span><span>${i.label}</span></div>`).join("")}
+    <div class="sidebar-item" style="position:absolute;bottom:20px;opacity:0.6" onclick="doLogout()"><span>🚪</span><span>Sign Out</span></div>
+  </div>`;
+}
+
+function renderPage() {
+  switch(state.page) {
+    case "dashboard": return renderDashboard();
+    case "submit": return renderSubmitForm();
+    case "requests": return renderMyRequests();
+    case "review": return renderReviewQueue();
+    case "all": return renderAllRequests();
+    case "detail": return renderDetail();
+    case "guidelines": return renderGuidelines();
+    case "contacts": return renderContacts();
+    case "settings": return renderSettings();
+    default: return renderDashboard();
+  }
+}
+
+function renderDashboard() {
+  const reqs = state.user.role === "member" ? state.requests.filter(r=>r.submittedBy===state.user.id || r.email===state.user.email) : state.requests;
+  const s = {
+    total: reqs.length,
+    pending: reqs.filter(r=>["Received","Under Review","Incomplete"].includes(r.status)).length,
+    approved: reqs.filter(r=>["Approved","Conditionally Approved"].includes(r.decision || r.status)).length,
+    denied: reqs.filter(r=>r.decision==="Denied" || r.status==="Denied").length,
+    inProgress: reqs.filter(r=>r.status==="Work In Progress").length,
+    closed: reqs.filter(r=>["Closed","Completed"].includes(r.status)).length,
+  };
+  const recent = [...reqs].sort((a,b)=>(b.submittedDate||"").localeCompare(a.submittedDate||"")).slice(0,8);
+  return `<h2 style="margin-bottom:24px;color:var(--blue)">${state.user.role==="member"?"My Dashboard":"ARC Dashboard"}</h2>
+    <div style="display:flex;gap:16px;flex-wrap:wrap;margin-bottom:32px">
+      <div class="card stat-card" style="border-left-color:var(--blue)"><div class="stat-val" style="color:var(--blue)">${s.total}</div><div class="stat-label">Total Requests</div></div>
+      <div class="card stat-card" style="border-left-color:var(--amber)"><div class="stat-val" style="color:var(--amber)">${s.pending}</div><div class="stat-label">Pending Review</div></div>
+      <div class="card stat-card" style="border-left-color:var(--green)"><div class="stat-val" style="color:var(--green)">${s.approved}</div><div class="stat-label">Approved</div></div>
+      <div class="card stat-card" style="border-left-color:var(--red)"><div class="stat-val" style="color:var(--red)">${s.denied}</div><div class="stat-label">Denied</div></div>
+      <div class="card stat-card" style="border-left-color:#00BCD4"><div class="stat-val" style="color:#00BCD4">${s.inProgress}</div><div class="stat-label">In Progress</div></div>
+      <div class="card stat-card" style="border-left-color:#607D8B"><div class="stat-val" style="color:#607D8B">${s.closed}</div><div class="stat-label">Closed</div></div>
+    </div>
+    <div class="card"><h3 style="margin-bottom:16px;color:var(--blue);font-size:16px">Recent Activity</h3>
+    ${recent.length ? `<table><thead><tr><th>Tracking #</th><th>Date</th><th>Homeowner</th><th>Category</th><th>Status</th><th>Action</th></tr></thead><tbody>
+      ${recent.map(r=>`<tr><td style="font-weight:600">${r.id}</td><td>${r.submittedDate}</td><td>${r.homeownerName}</td><td>${r.category}</td>
+        <td><span class="status-badge" style="background:${STATUS_COLORS[r.status]||"#999"}">${r.status}</span></td>
+        <td><button class="btn btn-outline btn-sm" onclick="viewDetail('${r.id}')">View</button></td></tr>`).join("")}
+    </tbody></table>` : '<p style="text-align:center;color:#999;padding:20px">📋 No requests yet. Submit your first architectural request!</p>'}
+    </div>`;
+}
+
+function renderSubmitForm() {
+  return `<h2 style="margin-bottom:24px;color:var(--blue)">New Architectural Request</h2>
+    <div class="card">
+      <div class="section-header">HOMEOWNER INFORMATION</div>
+      <div class="form-row">
+        <div class="form-group"><label>Homeowner Name *</label><input id="f-name" value="${state.user.name}"></div>
+        <div class="form-group"><label>Property Address *</label><input id="f-address" placeholder="Street address in Summerfield Place"></div>
+      </div>
+      <div class="form-row">
+        <div class="form-group"><label>Lot #</label><input id="f-lot" placeholder="Lot number"></div>
+        <div class="form-group"><label>Phone</label><input id="f-phone" placeholder="480-555-0000"></div>
+      </div>
+      <div class="form-group"><label>Email</label><input id="f-email" value="${state.user.email}"></div>
+
+      <div class="section-header">PROJECT DETAILS</div>
+      <div class="form-row">
+        <div class="form-group"><label>Modification Category *</label>
+          <select id="f-cat"><option value="">-- Select Category --</option>${CATEGORIES.map(c=>`<option value="${c}">${c}</option>`).join("")}</select></div>
+        <div class="form-group"><label>Location on Property</label><input id="f-loc" placeholder="e.g., Front yard, rear patio, south wall"></div>
+      </div>
+      <div class="form-group"><label>Detailed Description of Proposed Modification *</label>
+        <textarea id="f-desc" rows="4" placeholder="Describe the modification in detail: materials, colors, dimensions, scope of work..."></textarea></div>
+      <div class="form-row">
+        <div class="form-group"><label>Estimated Start Date</label><input type="date" id="f-start"></div>
+        <div class="form-group"><label>Estimated Completion Date</label><input type="date" id="f-end"></div>
+      </div>
+      <div class="form-group"><label>Estimated Cost</label><input id="f-cost" placeholder="$0.00"></div>
+
+      <div class="section-header">MATERIALS & SPECIFICATIONS</div>
+      <div class="form-row">
+        <div class="form-group"><label>Material Type</label><input id="f-mattype" placeholder="e.g., Acrylic Latex, Aluminum, DG"></div>
+        <div class="form-group"><label>Brand/Manufacturer</label><input id="f-matbrand" placeholder="e.g., Dunn Edwards, StruXure"></div>
+      </div>
+      <div class="form-row">
+        <div class="form-group"><label>Color/Finish</label><input id="f-matcolor" placeholder="e.g., Desert Sand, Bronze"></div>
+        <div class="form-group"><label>Color Code/Sample #</label><input id="f-matcode" placeholder="e.g., DE6213, RAL 8017"></div>
+      </div>
+
+      <div class="section-header">CONTRACTOR INFORMATION</div>
+      <div class="form-row">
+        <div class="form-group"><label>Contractor Name</label><input id="f-conname" placeholder="Contractor name (or DIY)"></div>
+        <div class="form-group"><label>Company</label><input id="f-conco" placeholder="Company name"></div>
+      </div>
+      <div class="form-row">
+        <div class="form-group"><label>AZ License #</label><input id="f-conlic" placeholder="ROC-XXXXXX"></div>
+        <div class="form-group"><label>Town Permit Required?</label>
+          <select id="f-permit"><option>No</option><option>Yes</option><option>Unknown - Will Verify</option></select></div>
+      </div>
+
+      <div class="section-header">ATTACHMENTS CHECKLIST</div>
+      <div style="padding:8px 0">
+        ${["Current photos (min 3 angles)","Site plan with modification location","Material specs / color samples","Engineered drawings (if structural)","Contractor license & insurance docs","Town building permit (if required)","Landscape / irrigation plan (if applicable)","Neighbor notification (if applicable)"].map((item,i)=>`
+          <div class="check-item"><input type="checkbox" id="f-chk${i}"><label for="f-chk${i}">${item}</label></div>
+        `).join("")}
+      </div>
+
+      <div class="section-header">ACKNOWLEDGMENT</div>
+      <div style="padding:12px;background:#FFF8E1;border-radius:8px;margin-bottom:16px;font-size:13px;line-height:1.6">
+        By submitting, I acknowledge that: (1) No work will commence until written ARC approval is received; (2) All work will conform to approved plans; (3) I am responsible for obtaining Town of Gilbert permits; (4) I assume responsibility for contractor work; (5) Approval is valid for 180 days; (6) Unauthorized modifications may result in fines and/or required removal at my expense.
+      </div>
+      <div class="check-item"><input type="checkbox" id="f-ack"><label for="f-ack" style="font-weight:600;color:var(--blue)">I acknowledge and agree to the above terms *</label></div>
+      <div style="margin-top:24px;display:flex;gap:12px">
+        <button class="btn btn-primary" onclick="submitRequest()">Submit Request</button>
+        <button class="btn btn-outline" onclick="navigate('dashboard')">Cancel</button>
+      </div>
+    </div>`;
+}
+
+function renderRequestTable(reqs, title) {
+  return `<h2 style="margin-bottom:24px;color:var(--blue)">${title}</h2>
+    <div class="card" style="overflow-x:auto">
+    ${reqs.length ? `<table><thead><tr><th>Tracking #</th><th>Date</th><th>Homeowner</th><th>Address</th><th>Category</th><th>Status</th><th>Action</th></tr></thead><tbody>
+      ${reqs.map(r=>`<tr><td style="font-weight:600">${r.id}</td><td>${r.submittedDate}</td><td>${r.homeownerName}</td><td>${r.address}</td><td>${r.category}</td>
+        <td><span class="status-badge" style="background:${STATUS_COLORS[r.status]||"#999"}">${r.status}</span></td>
+        <td><button class="btn btn-outline btn-sm" onclick="viewDetail('${r.id}')">View</button></td></tr>`).join("")}
+    </tbody></table>` : '<p style="text-align:center;color:#999;padding:20px">No requests found.</p>'}
+    </div>`;
+}
+
+function renderMyRequests() {
+  return renderRequestTable(state.requests.filter(r=>r.submittedBy===state.user.id || r.email===state.user.email), "My Requests");
+}
+function renderReviewQueue() {
+  return renderRequestTable(state.requests.filter(r=>["Received","Under Review","Incomplete"].includes(r.status)), "Review Queue");
+}
+function renderAllRequests() {
+  return renderRequestTable(state.requests, "All Requests");
+}
+
+function renderDetail() {
+  const r = state.requests.find(x=>x.id===state.selectedReq);
+  if (!r) return '<p>Request not found.</p>';
+  const isAdmin = state.user.role !== "member";
+  return `<div style="display:flex;align-items:center;gap:12px;margin-bottom:24px">
+    <button class="btn btn-outline btn-sm" onclick="navigate('${isAdmin?"all":"requests"}')">&larr; Back</button>
+    <h2 style="color:var(--blue);margin:0">${r.id}</h2>
+    <span class="status-badge" style="background:${STATUS_COLORS[r.status]||"#999"}">${r.status}</span>
+  </div>
+  <div style="display:grid;grid-template-columns:2fr 1fr;gap:20px">
+    <div>
+      <div class="card">
+        <h3 style="color:var(--blue);margin-bottom:16px;font-size:16px">Project Details</h3>
+        <div class="detail-row"><div class="detail-label">Category</div><div class="detail-value">${r.category}</div></div>
+        <div class="detail-row"><div class="detail-label">Description</div><div class="detail-value">${r.description}</div></div>
+        <div class="detail-row"><div class="detail-label">Location</div><div class="detail-value">${r.location||"N/A"}</div></div>
+        <div class="detail-row"><div class="detail-label">Est. Start</div><div class="detail-value">${r.estStart||"N/A"}</div></div>
+        <div class="detail-row"><div class="detail-label">Est. Completion</div><div class="detail-value">${r.estEnd||"N/A"}</div></div>
+        <div class="detail-row"><div class="detail-label">Est. Cost</div><div class="detail-value">${r.estCost||"N/A"}</div></div>
+        <div class="detail-row"><div class="detail-label">Town Permit Required</div><div class="detail-value">${r.townPermitRequired||"No"}</div></div>
+        ${r.townPermitNum ? `<div class="detail-row"><div class="detail-label">Town Permit #</div><div class="detail-value">${r.townPermitNum}</div></div>` : ""}
+      </div>
+      <div class="card">
+        <h3 style="color:var(--blue);margin-bottom:16px;font-size:16px">Materials & Specifications</h3>
+        <div class="detail-row"><div class="detail-label">Material Type</div><div class="detail-value">${r.materialType||"N/A"}</div></div>
+        <div class="detail-row"><div class="detail-label">Brand</div><div class="detail-value">${r.materialBrand||"N/A"}</div></div>
+        <div class="detail-row"><div class="detail-label">Color/Finish</div><div class="detail-value">${r.materialColor||"N/A"}</div></div>
+        <div class="detail-row"><div class="detail-label">Color Code</div><div class="detail-value">${r.materialColorCode||"N/A"}</div></div>
+      </div>
+      <div class="card">
+        <h3 style="color:var(--blue);margin-bottom:16px;font-size:16px">Contractor</h3>
+        <div class="detail-row"><div class="detail-label">Name</div><div class="detail-value">${r.contractorName||"N/A"}</div></div>
+        <div class="detail-row"><div class="detail-label">Company</div><div class="detail-value">${r.contractorCompany||"N/A"}</div></div>
+        <div class="detail-row"><div class="detail-label">License</div><div class="detail-value">${r.contractorLicense||"N/A"}</div></div>
+        <div class="detail-row"><div class="detail-label">Insurance</div><div class="detail-value">${r.contractorInsurance||"N/A"}</div></div>
+      </div>
+    </div>
+    <div>
+      <div class="card">
+        <h3 style="color:var(--blue);margin-bottom:16px;font-size:16px">Homeowner</h3>
+        <div class="detail-row"><div class="detail-label">Name</div><div class="detail-value">${r.homeownerName}</div></div>
+        <div class="detail-row"><div class="detail-label">Address</div><div class="detail-value">${r.address}</div></div>
+        <div class="detail-row"><div class="detail-label">Lot</div><div class="detail-value">${r.lot||"N/A"}</div></div>
+        <div class="detail-row"><div class="detail-label">Phone</div><div class="detail-value">${r.phone||"N/A"}</div></div>
+        <div class="detail-row"><div class="detail-label">Email</div><div class="detail-value">${r.email||"N/A"}</div></div>
+        <div class="detail-row"><div class="detail-label">Submitted</div><div class="detail-value">${r.submittedDate}</div></div>
+      </div>
+      <div class="card">
+        <h3 style="color:var(--blue);margin-bottom:16px;font-size:16px">Review Status</h3>
+        <div class="detail-row"><div class="detail-label">Current Status</div><div class="detail-value"><span class="status-badge" style="background:${STATUS_COLORS[r.status]||"#999"}">${r.status}</span></div></div>
+        <div class="detail-row"><div class="detail-label">Decision</div><div class="detail-value">${r.decision||"Pending"}</div></div>
+        <div class="detail-row"><div class="detail-label">Review Date</div><div class="detail-value">${r.reviewDate||"Pending"}</div></div>
+        <div class="detail-row"><div class="detail-label">Conditions</div><div class="detail-value">${r.conditions||"None"}</div></div>
+        <div class="detail-row"><div class="detail-label">Notes</div><div class="detail-value">${r.notes||"None"}</div></div>
+      </div>
+      ${isAdmin ? `<div class="card">
+        <h3 style="color:var(--blue);margin-bottom:16px;font-size:16px">ARC Actions</h3>
+        <div class="form-group"><label>Update Status</label>
+          <select id="d-status">${STATUSES.map(s=>`<option ${r.status===s?"selected":""}>${s}</option>`).join("")}</select></div>
+        <div class="form-group"><label>Decision</label>
+          <select id="d-decision"><option value="">-- Select --</option>${DECISIONS.map(d=>`<option ${r.decision===d?"selected":""}>${d}</option>`).join("")}</select></div>
+        <div class="form-group"><label>Conditions</label><textarea id="d-conditions" rows="2">${r.conditions||""}</textarea></div>
+        <div class="form-group"><label>Internal Notes</label><textarea id="d-notes" rows="2">${r.notes||""}</textarea></div>
+        <button class="btn btn-primary" onclick="updateRequest('${r.id}')" style="width:100%">Save Changes</button>
+      </div>` : ""}
+    </div>
+  </div>`;
+}
+
+function renderGuidelines() {
+  const guidelines = [
+    {cat:"Exterior Paint/Stucco",rules:"Must use colors from the Summerfield Place approved palette or submit samples for review. Body, trim, and accent colors all require approval. Colors must complement neighboring homes. No neon, black, or high-gloss finishes."},
+    {cat:"Roofing",rules:"Tile or shingle material/color must match or complement community standards. Flat roofs must maintain existing style. Submit contractor license and material specs. Town permit may be required for structural changes."},
+    {cat:"Fencing/Walls",rules:"Maximum height per CC&Rs and Town code. Must match existing community fence style for visibility from street. RV gates require specific approval. Wrought iron, block, and approved materials only. No chain link or wood privacy fencing on street-facing sides."},
+    {cat:"Landscaping",rules:"Front yards must maintain minimum 50% living plant material unless converting to approved xeriscape. Drip irrigation required for new plantings. Tree removal requires approval. Artificial turf must meet color/quality standards. Arizona law protects your right to xeriscape."},
+    {cat:"Structures/Additions",rules:"Pergolas, ramadas, sheds, room additions all require ARC review AND likely Town of Gilbert building permits. Engineered plans required for attached structures. Must maintain setbacks per zoning. Materials must complement home exterior."},
+    {cat:"Solar Panels",rules:"Arizona law (A.R.S. §33-1816) limits HOA restrictions on solar. ARC may set reasonable aesthetic guidelines for placement but cannot prohibit. Submit layout diagram and panel specifications. Ground-mounted systems require additional review."},
+    {cat:"Windows/Doors",rules:"Replacement with same style/color = notification only. Style or color change requires full ARC review. Garage doors must maintain architectural consistency. Security screen doors in approved styles/colors only."},
+    {cat:"Pools/Spas",rules:"Town permit required. Equipment must be screened from view. Fencing per Town code (minimum 5ft self-closing/self-latching). Submit engineered plans and equipment location diagram."},
+  ];
+  const ordinances = [
+    {title:"Pool Fencing (LDC §4.107B)",text:"All swimming pools must be enclosed by walls of the residential building or by a solid wall, chain link, or wrought iron fence not less than 5 feet nor more than 6 feet in height. Openings must prohibit passage of a 4-inch spherical object. All gates must be self-closing, self-latching, and the same height as the fence. Exception: Double-width (RV) gates not the sole ingress/egress need not be self-closing/self-latching but must be padlocked when not in use."},
+    {title:"Accessory Structures (LDC §2.106B)",text:"Any building 200 sq ft or larger requires a building permit and must meet prescribed setbacks. Permits also required if any utilities (electrical, plumbing) are installed or if the structure is connected to the house. Structures under 200 sq ft do not require a permit. Max height: 15 feet in SF Residential Districts. For structures over 6 ft tall: additional 1-foot horizontal setback per 1-foot vertical height from property line. Max area: 3,000 sq ft per structure. Must be in rear half of lot (rear 2/3 on lots 35,000+ sq ft)."},
+    {title:"Fence Height Standards (Residential)",text:"Standard fences: up to 6 feet in side/rear yards. Front yard fences: limited to 3 feet. Fences/walls over 7 feet = accessory structure (full setback requirements apply). Retaining walls over 4 feet require building permit. Retaining walls over 7 feet = accessory structure. Sight distance triangles: max 30 inches. Fences must not disrupt easements."},
+    {title:"Building Permits Required For",text:"Room additions, enclosed patios; pools/spas; electrical/plumbing/mechanical work; exterior façade remodeling (except non-EIFS repairs); retaining walls over 4 ft; fences over 3 ft; shade structures/pergolas/ramadas; any structure 200+ sq ft; any structure with utility connections."},
+    {title:"NO Permit Required For",text:"Solar panels (prescriptive); reroofing (no structural load increase); sheds under 120 sq ft (verify current threshold); retaining walls under 4 ft (no surcharge); fences under 3 ft; painting (no structural change)."},
+    {title:"ADUs / Casitas (HB 2720, 2024)",text:"Per Arizona HB 2720: ADUs permitted on all residentially-zoned lots. Max side/rear setback municipalities can require: 5 feet. No additional parking requirements. Design compatibility requirements preempted by state law. ADUs cannot be used as short-term rentals in Gilbert. Building permits required."},
+    {title:"Setback Requirements",text:"Setbacks determined by zoning district (SF-43, SF-35, SF-10, SF-D, etc.). Contact Gilbert Planning at 480-503-6700 to verify your lot's zoning and required setbacks. Violations can result in required demolition at homeowner expense."},
+    {title:"Commercial Vehicle Parking",text:"Over 5 tons on 1+ acre lots: must be behind rear wall plane, 10+ ft from property lines, screened from view. Under 5 tons on lots under 1 acre: not in front/street side setback. A vehicle is 'commercial' only if licensed as such — visible equipment/logos alone do not classify it."},
+    {title:"Home Occupations (LDC §4.502)",text:"Allowed in all zoning districts. Must be incidental to residential use, conducted within dwelling or accessory structure. No external evidence of business (signage, noise, traffic, outdoor storage)."},
+    {title:"Landscape Requirements (LDC §4.3)",text:"Town requires minimum landscape standards. Water-efficient landscaping encouraged. Utility rebate programs available for turf removal/xeriscape conversion — verify compatibility with HOA guidelines first. AZ law prohibits HOAs from requiring water-intensive landscaping."},
+  ];
+  return `<h2 style="margin-bottom:24px;color:var(--blue)">Architectural Guidelines & Town Ordinances</h2>
+    <div class="card" style="margin-bottom:20px;padding:20px;background:#FFF8E1;border-left:4px solid var(--amber)">
+      <p style="font-size:14px"><strong>⚠️ Important:</strong> These are general guidelines. Always refer to the official Summerfield Place CC&Rs (available at summerfieldplacegilbertaz.com/documents/) for binding HOA requirements. Town of Gilbert ordinances are separate from HOA rules — both must be followed. ARC approval does not replace Town building permits.</p>
+    </div>
+
+    <h3 style="color:var(--blue);margin:24px 0 12px;font-size:18px">📋 HOA Architectural Standards by Category</h3>
+    ${guidelines.map(g=>`<div class="guideline-card"><h4 style="color:var(--blue);margin-bottom:8px">${g.cat}</h4><p style="font-size:13px;line-height:1.6;color:#555">${g.rules}</p></div>`).join("")}
+
+    <h3 style="color:var(--blue);margin:32px 0 12px;font-size:18px">🏛️ Town of Gilbert Building & Zoning Ordinances</h3>
+    <div class="card" style="margin-bottom:16px;padding:16px;background:#E8F5E9;border-left:4px solid var(--green)">
+      <p style="font-size:13px"><strong>Source:</strong> Town of Gilbert Land Development Code (LDC), adopted 9/21/2021 (Ord. 2809), latest revision 7/30/2025. Full code: <a href="https://www.gilbertaz.gov/departments/development-services/planning/land-development-code" target="_blank" style="color:var(--mid-blue)">gilbertaz.gov</a> | Contact: 480-503-6700 | onestopshop@gilbertaz.gov</p>
+    </div>
+    ${ordinances.map(o=>`<div class="guideline-card" style="border-left-color:#2E7D32"><h4 style="color:#2E7D32;margin-bottom:8px">${o.title}</h4><p style="font-size:13px;line-height:1.6;color:#555">${o.text}</p></div>`).join("")}
+
+    <div class="card" style="margin-top:20px">
+      <h3 style="color:var(--blue);margin-bottom:12px;font-size:16px">⚖️ Arizona State Law: What HOAs Cannot Restrict</h3>
+      <div style="font-size:13px;line-height:1.8;color:#555">
+        <p>🇺🇸 <strong>American & Arizona State Flags</strong> – Must be permitted per federal flag code</p>
+        <p>☀️ <strong>Solar Panels (A.R.S. §33-1816)</strong> – Cannot prohibit; reasonable aesthetic guidelines only</p>
+        <p>🗳️ <strong>Political Signs</strong> – Permitted during election periods per AZ statute</p>
+        <p>🏡 <strong>For Sale / Children at Play Signs</strong> – Cannot be prohibited</p>
+        <p>📡 <strong>Satellite Dishes under 39" (OTARD)</strong> – Federal rule; placement restrictions only</p>
+        <p>🌵 <strong>Drought-Tolerant Landscaping</strong> – Cannot require grass/turf</p>
+        <p>🏠 <strong>ADUs / Casitas (HB 2720, 2024)</strong> – Permitted on all residential lots; max 5ft setback; no parking/design requirements</p>
+      </div>
+    </div>
+
+    <div class="card" style="margin-top:20px;background:#F5F8FC">
+      <h3 style="color:var(--blue);margin-bottom:12px;font-size:16px">🔗 Key Reference Links</h3>
+      <div style="font-size:13px;line-height:2;color:#555">
+        <p>📄 <a href="https://summerfieldplacegilbertaz.com/documents/" target="_blank" style="color:var(--mid-blue)">Summerfield Place CC&Rs & ARC Request Form</a></p>
+        <p>📄 <a href="https://www.gilbertaz.gov/departments/development-services/planning/land-development-code" target="_blank" style="color:var(--mid-blue)">Gilbert Land Development Code (Full Text)</a></p>
+        <p>📄 <a href="https://www.gilbertaz.gov/departments/development-services/planning" target="_blank" style="color:var(--mid-blue)">Gilbert Planning Division</a></p>
+        <p>📄 <a href="https://www.gilbertaz.gov/departments/development-services/plan-review-inspection/inspection-code-compliance/code-compliance/faq-municipal-code-land-development-code" target="_blank" style="color:var(--mid-blue)">Gilbert LDC FAQ (Fences, Pools, Sheds, Vehicles)</a></p>
+        <p>📄 <a href="https://library.municode.com/az/gilbert" target="_blank" style="color:var(--mid-blue)">Gilbert Municipal Code (Municode)</a></p>
+        <p>📄 <a href="https://www.azleg.gov/ars/33/01817.htm" target="_blank" style="color:var(--mid-blue)">A.R.S. §33-1817 – ARC Review Process Requirements</a></p>
+      </div>
+    </div>`;
+}
+
+function renderContacts() {
+  const contacts = [
+    {name:"Heywood Community Management",detail:"480-820-1519 | hello@heywoodmanagement.com",addr:"42 S. Hamilton Place, Suite 101, Gilbert, AZ 85233",purpose:"HOA management, ARC submissions, account questions"},
+    {name:"Treven Nuttall (Manager)",detail:"treven@heywoodmanagement.com",purpose:"HOA management matters"},
+    {name:"Amanda Allmaras (Admin)",detail:"amanda@heywoodmanagement.com",purpose:"Administrative support"},
+    {name:"Town of Gilbert Development Services",detail:"480-503-6700 | onestopshop@gilbertaz.gov",addr:"gilbertaz.gov",purpose:"Building permits, zoning, inspections (M-Th 7am-6pm)"},
+    {name:"Summerfield Place HOA Website",detail:"summerfieldplacegilbertaz.com",purpose:"Documents, forms, meeting notes, events calendar"},
+    {name:"AZ Dept of Real Estate",detail:"azre.gov",purpose:"HOA dispute mediation, consumer resources"},
+    {name:"Summerfield I & II Portal",detail:"summerfieldiandii.com",purpose:"Board meetings, video conference links, agendas"},
+  ];
+  return `<h2 style="margin-bottom:24px;color:var(--blue)">Contacts & Resources</h2>
+    ${contacts.map(c=>`<div class="card" style="margin-bottom:12px">
+      <h4 style="color:var(--blue);margin-bottom:6px">${c.name}</h4>
+      <p style="font-size:13px;color:#555">${c.detail}</p>
+      ${c.addr?`<p style="font-size:12px;color:#888">${c.addr}</p>`:""}
+      <p style="font-size:12px;color:var(--mid-blue);margin-top:4px"><em>${c.purpose}</em></p>
+    </div>`).join("")}
+    <div class="card" style="background:#F5F8FC;border:2px dashed #CCC">
+      <h4 style="color:var(--blue);margin-bottom:8px">📥 Downloadable Forms</h4>
+      <p style="font-size:13px;color:#555">Download the official Architectural Committee Request Form and CC&Rs from:</p>
+      <p style="font-size:14px;margin-top:8px"><a href="https://summerfieldplacegilbertaz.com/documents/" target="_blank" style="color:var(--mid-blue);font-weight:600">summerfieldplacegilbertaz.com/documents/</a></p>
+    </div>`;
+}
+
+function renderSettings() {
+  return `<h2 style="margin-bottom:24px;color:var(--blue)">⚙️ Settings & Google Sheets Connection</h2>
+    <div class="card">
+      <h3 style="color:var(--blue);margin-bottom:16px;font-size:16px">Google Sheets Backend</h3>
+      <p style="font-size:13px;color:#555;margin-bottom:16px">Connect this portal to a Google Sheet to sync all ARC request data. The Sheet acts as your database — submissions, status updates, and reviews all write to it automatically.</p>
+      <div style="padding:12px;background:${API_CONFIG.ENABLED?"#E8F5E9":"#FFF8E1"};border-radius:8px;margin-bottom:16px">
+        <p style="font-size:14px;font-weight:600">${API_CONFIG.ENABLED?"✅ Connected":"⚡ Not Connected — Running in Offline Mode"}</p>
+        ${API_CONFIG.ENABLED?`<p style="font-size:12px;color:#555;margin-top:4px">URL: ${API_CONFIG.SHEETS_URL.substring(0,60)}...</p>`:""}
+      </div>
+
+      <div class="section-header">HOW TO CONNECT (One-Time Setup)</div>
+      <div style="font-size:13px;line-height:1.8;color:#555;padding:8px 0">
+        <p><strong>Step 1:</strong> Create a new Google Sheet → name it "Summerfield Place HOA - ARC Tracker"</p>
+        <p><strong>Step 2:</strong> In the Sheet: Extensions → Apps Script → paste the Apps Script code (ARC_Google_Apps_Script.gs.js)</p>
+        <p><strong>Step 3:</strong> In the script, change <code>SECRET_KEY</code> to your own secure key and update <code>ADMIN_EMAILS</code></p>
+        <p><strong>Step 4:</strong> In Apps Script, select <code>setupSheet</code> → click Run (▶️) → grant permissions</p>
+        <p><strong>Step 5:</strong> Deploy → New Deployment → Web App → Execute as: Me → Who has access: Anyone → Deploy</p>
+        <p><strong>Step 6:</strong> Copy the Web App URL</p>
+        <p><strong>Step 7:</strong> Open this index.html file, find <code>API_CONFIG</code> at the top of the script, paste your URL and key:</p>
+        <pre style="background:#F5F5F5;padding:12px;border-radius:8px;margin:8px 0;overflow-x:auto;font-size:12px">const API_CONFIG = {
+  SHEETS_URL: "https://script.google.com/macros/s/YOUR_DEPLOYMENT_ID/exec",
+  SECRET_KEY: "YOUR_SECRET_KEY_HERE",
+  ENABLED: false, // Will auto-enable when both fields are filled
+};</pre>
+        <p><strong>Step 8:</strong> Push to GitHub → Vercel auto-deploys → You're live!</p>
+      </div>
+
+      <div class="section-header">GITHUB → VERCEL DEPLOYMENT</div>
+      <div style="font-size:13px;line-height:1.8;color:#555;padding:8px 0">
+        <p><strong>Step 1:</strong> Create a GitHub repository (e.g., <code>summerfield-arc-portal</code>)</p>
+        <p><strong>Step 2:</strong> Add this file as <code>index.html</code> in the root of the repo</p>
+        <p><strong>Step 3:</strong> Go to <a href="https://vercel.com" target="_blank" style="color:var(--mid-blue)">vercel.com</a> → New Project → Import your GitHub repo</p>
+        <p><strong>Step 4:</strong> Framework Preset: <code>Other</code> → Deploy</p>
+        <p><strong>Step 5:</strong> Done. Vercel gives you a URL like <code>summerfield-arc-portal.vercel.app</code></p>
+        <p><strong>Step 6:</strong> Optional: Add a custom domain in Vercel settings (e.g., arc.summerfieldplace.com)</p>
+        <p style="margin-top:8px"><strong>Any future edits:</strong> Just push to GitHub → Vercel auto-redeploys in ~30 seconds</p>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3 style="color:var(--blue);margin-bottom:16px;font-size:16px">Local Data Management</h3>
+      <p style="font-size:13px;color:#555;margin-bottom:12px">Current local requests: <strong>${state.requests.length}</strong></p>
+      <div style="display:flex;gap:12px">
+        <button class="btn btn-outline" onclick="if(confirm('Reset all local data to demo defaults?')){localStorage.removeItem('arc-data');location.reload();}">Reset to Demo Data</button>
+        <button class="btn btn-outline" onclick="exportJSON()">Export JSON</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3 style="color:var(--blue);margin-bottom:16px;font-size:16px">Login Credentials</h3>
+      <table>
+        <thead><tr><th>Role</th><th>Email</th><th>Password</th></tr></thead>
+        <tbody>
+          ${USERS.map(u=>`<tr><td style="text-transform:capitalize;font-weight:600">${u.role}</td><td>${u.email}</td><td><code>${u.pw}</code></td></tr>`).join("")}
+        </tbody>
+      </table>
+      <p style="font-size:12px;color:#999;margin-top:8px">To change credentials, edit the USERS array in the index.html source code.</p>
+    </div>`;
+}
+
+// ============= GLOBAL FUNCTIONS =============
+window.fillLogin = (e, p) => { document.getElementById("login-email").value=e; document.getElementById("login-pw").value=p; };
+window.doLogin = () => {
+  const email = document.getElementById("login-email").value;
+  const pw = document.getElementById("login-pw").value;
+  const user = USERS.find(u=>u.email===email && u.pw===pw);
+  if (user) {
+    state.user = user;
+    // Try to sync from Sheets on login
+    if (API_CONFIG.ENABLED) SheetsAPI.syncAll();
+    render();
+  } else {
+    const err = document.getElementById("login-error");
+    err.style.display="block";
+    err.textContent="Invalid credentials. Try the demo accounts below.";
+  }
+};
+window.doLogout = () => { state.user = null; state.page = "dashboard"; render(); };
+window.navigate = (page) => { state.page = page; render(); window.scrollTo(0,0); };
+window.viewDetail = (id) => { state.selectedReq = id; state.page = "detail"; render(); window.scrollTo(0,0); };
+
+window.submitRequest = async () => {
+  const ack = document.getElementById("f-ack");
+  if (!ack || !ack.checked) { alert("You must acknowledge the terms before submitting."); return; }
+  const cat = document.getElementById("f-cat").value;
+  const desc = document.getElementById("f-desc").value;
+  const addr = document.getElementById("f-address").value;
+  if (!cat || !desc || !addr) { alert("Category, Description, and Address are required fields."); return; }
+
+  const reqData = {
+    homeownerName: document.getElementById("f-name").value,
+    address: addr,
+    lot: document.getElementById("f-lot").value,
+    phone: document.getElementById("f-phone").value,
+    email: document.getElementById("f-email").value,
+    category: cat,
+    description: desc,
+    location: document.getElementById("f-loc").value,
+    estStart: document.getElementById("f-start").value,
+    estEnd: document.getElementById("f-end").value,
+    estCost: document.getElementById("f-cost").value,
+    materialType: document.getElementById("f-mattype").value,
+    materialBrand: document.getElementById("f-matbrand").value,
+    materialColor: document.getElementById("f-matcolor").value,
+    materialCode: document.getElementById("f-matcode").value,
+    contractorName: document.getElementById("f-conname").value,
+    contractorCompany: document.getElementById("f-conco").value,
+    contractorLicense: document.getElementById("f-conlic").value,
+    townPermitRequired: document.getElementById("f-permit").value,
+  };
+
+  let trackingNum;
+
+  // Try Sheets first
+  if (API_CONFIG.ENABLED) {
+    const result = await SheetsAPI.submit(reqData);
+    if (result && result.success) {
+      trackingNum = result.trackingNumber;
+      showToast(`Submitted to Google Sheets: ${trackingNum}`, "success");
+    }
+  }
+
+  // Always save locally too
+  if (!trackingNum) trackingNum = genId();
+  state.requests.push({
+    id: trackingNum, ...reqData,
+    materialColorCode: reqData.materialCode,
+    contractorInsurance: "Pending",
+    status: "Received",
+    submittedBy: state.user.id,
+    submittedDate: new Date().toISOString().split("T")[0],
+    reviewer: "", reviewDate: "", decision: "", conditions: "", notes: ""
+  });
+  saveLocal();
+
+  alert(`✅ Request Submitted Successfully!\n\nTracking #: ${trackingNum}\n\nYou will receive acknowledgment within 3 business days.\nReview will be completed within 30 calendar days.${API_CONFIG.ENABLED ? "\n\n📧 Confirmation email sent." : ""}`);
+  state.selectedReq = trackingNum;
+  state.page = "detail";
+  render();
+};
+
+window.updateRequest = async (id) => {
+  const r = state.requests.find(x=>x.id===id);
+  if (!r) return;
+  const newStatus = document.getElementById("d-status").value;
+  const newDecision = document.getElementById("d-decision").value;
+  const newConditions = document.getElementById("d-conditions").value;
+  const newNotes = document.getElementById("d-notes").value;
+
+  r.status = newStatus;
+  r.decision = newDecision;
+  r.conditions = newConditions;
+  r.notes = newNotes;
+  if (r.decision && !r.reviewDate) r.reviewDate = new Date().toISOString().split("T")[0];
+  saveLocal();
+
+  // Sync to Sheets
+  if (API_CONFIG.ENABLED) {
+    const result = await SheetsAPI.update(id, {
+      status: newStatus,
+      decision: newDecision,
+      conditions: newConditions,
+      notes: newNotes,
+      updatedBy: state.user.name
+    });
+    if (result && result.success) {
+      showToast("Synced to Google Sheets", "success");
+    }
+  }
+
+  showToast("✅ Request updated", "success");
+  render();
+};
+
+window.exportJSON = () => {
+  const blob = new Blob([JSON.stringify(state.requests, null, 2)], {type: "application/json"});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url; a.download = `arc-requests-${new Date().toISOString().split("T")[0]}.json`;
+  a.click(); URL.revokeObjectURL(url);
+};
+
+// ============= INIT =============
+loadLocal();
+render();
+</script>
+</body>
+</html>
